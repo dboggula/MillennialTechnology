@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const services = [
   {
@@ -105,55 +105,17 @@ function HeroArtwork() {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', specialization: '', experience: '', profileUrl: '', candidateConsent: false, message: '' })
-  const [formStatus, setFormStatus] = useState({ type: '', message: '' })
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formStatus, setFormStatus] = useState(() => new URLSearchParams(window.location.search).get('inquiry') === 'sent' ? { type: 'success', message: '' } : { type: '', message: '' })
   const [activeProcess, setActiveProcess] = useState('project')
+  useEffect(() => {
+    if (formStatus.type === 'success') document.getElementById('contact')?.scrollIntoView({ block: 'start' })
+  }, [formStatus.type])
   const nav = [['solutions', 'Solutions'], ['services', 'Capabilities'], ['for-engineers', 'For Engineers'], ['why-us', 'Why Us'], ['process', 'How We Work'], ['contact', 'Contact']]
   const messagePrompts = {
     'Discuss a project': 'Share the goal, systems involved, preferred technologies, or questions you are exploring.',
     'Hire talent': 'Share the role, skills, experience level, and team context you are hiring for.',
     'Join the talent network': 'Introduce yourself, your technology strengths, and the kinds of opportunities you are looking for.',
     'Other inquiry': 'Tell us a little about what you have in mind.',
-  }
-
-  async function submitContact(event) {
-    event.preventDefault()
-    setIsSubmitting(true)
-    setFormStatus({ type: '', message: '' })
-    const payload = {
-      name: form.name,
-      email: form.email,
-      inquiry: form.inquiry,
-      message: form.message,
-      _replyto: form.email,
-      _subject: `${form.inquiry} — ${form.name}`,
-    }
-    if (form.inquiry === 'Discuss a project') {
-      payload.project_area = form.projectArea
-      payload.project_timing = form.timing
-    }
-    if (form.inquiry === 'Join the talent network') {
-      payload.specialization = form.specialization
-      payload.experience = form.experience || 'Not provided'
-      payload.profile_url = form.profileUrl || 'Not provided'
-      payload.candidate_consent = form.candidateConsent ? 'Yes' : 'No'
-    }
-
-    try {
-      const response = await fetch('https://formsubmit.co/ajax/info@millennialtechnologysolutions.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const result = await response.json()
-      if (!response.ok || !result.success) throw new Error(result.message || 'Submission failed')
-      setFormStatus({ type: 'success', message: 'Thanks — your message has been sent. We’ll be in touch.' })
-      setForm({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', specialization: '', experience: '', profileUrl: '', candidateConsent: false, message: '' })
-    } catch {
-      setFormStatus({ type: 'error', message: 'We couldn’t send your message just now. Please email us directly at info@millennialtechnologysolutions.com.' })
-    } finally {
-      setIsSubmitting(false)
-    }
   }
 
   return <div className="min-h-screen bg-white text-slate-800">
@@ -299,7 +261,7 @@ function App() {
                 <li className="flex gap-3"><span className="text-cyan-300">✓</span>Your technology focus</li>
                 <li className="flex gap-3"><span className="text-cyan-300">✓</span>Optional experience and portfolio link</li>
               </ul>
-              <p className="mt-6 text-xs leading-5 text-slate-400">Your information is sent to MTS through FormSubmit. Review its <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noreferrer" className="text-cyan-200 underline underline-offset-2 hover:text-white">privacy terms</a>. You may withdraw your permission for future contact by emailing info@millennialtechnologysolutions.com.</p>
+              <p className="mt-6 text-xs leading-5 text-slate-400">Your details are submitted through Netlify Forms and are available to MTS in its Netlify site dashboard. Review the <a href="https://www.netlify.com/privacy/" target="_blank" rel="noreferrer" className="text-cyan-200 underline underline-offset-2 hover:text-white">Netlify privacy policy</a>. You may withdraw your permission for future contact by emailing info@millennialtechnologysolutions.com.</p>
             </div>
           </aside>
         </div>
@@ -349,25 +311,28 @@ function App() {
               <div><span className="font-mono text-xs font-semibold text-cyan-200">01</span><p className="mt-2 text-sm font-semibold text-white">We review your request</p><p className="mt-1 text-xs leading-5 text-slate-300">We’ll use the information you shared to understand the need.</p></div>
               <div><span className="font-mono text-xs font-semibold text-cyan-200">02</span><p className="mt-2 text-sm font-semibold text-white">We continue the conversation</p><p className="mt-1 text-xs leading-5 text-slate-300">We’ll follow up to discuss relevant next steps.</p></div>
             </div>
-            <button type="button" onClick={() => setFormStatus({ type: '', message: '' })} className="mt-7 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10">Send another inquiry</button>
-          </div> : <form onSubmit={submitContact} className="relative grid gap-x-4 gap-y-4 sm:grid-cols-2">
-            <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-name">Your name<input required id="contact-name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Name" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
-            <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-email">Work email<input required type="email" id="contact-email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="you@company.com" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
-            <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-inquiry">I’m reaching out about<select id="contact-inquiry" value={form.inquiry} onChange={(event) => setForm({ ...form, inquiry: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Discuss a project</option><option>Hire talent</option><option>Join the talent network</option><option>Other inquiry</option></select></label>
+            <button type="button" onClick={() => { window.history.replaceState(null, '', `${window.location.pathname}#contact`); setFormStatus({ type: '', message: '' }) }} className="mt-7 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10">Send another inquiry</button>
+          </div> : <form name="mts-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/?inquiry=sent#contact" className="relative grid gap-x-4 gap-y-4 sm:grid-cols-2">
+            <input type="hidden" name="form-name" value="mts-inquiry" />
+            <input type="hidden" name="subject" data-remove-prefix value={`${form.inquiry} — ${form.name}`} />
+            <p hidden><label>Leave this field empty<input name="bot-field" tabIndex="-1" autoComplete="off" /></label></p>
+            <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-name">Your name<input required id="contact-name" name="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Name" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
+            <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-email">Work email<input required type="email" id="contact-email" name="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="you@company.com" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
+            <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-inquiry">I’m reaching out about<select id="contact-inquiry" name="inquiry" value={form.inquiry} onChange={(event) => setForm({ ...form, inquiry: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Discuss a project</option><option>Hire talent</option><option>Join the talent network</option><option>Other inquiry</option></select></label>
             {form.inquiry === 'Discuss a project' && <>
-              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-project-area">Project area<select id="contact-project-area" value={form.projectArea} onChange={(event) => setForm({ ...form, projectArea: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Not sure yet</option><option>Custom software</option><option>Cloud & DevOps</option><option>Data engineering</option><option>Other project work</option></select></label>
-              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-timing">Project timing<select id="contact-timing" value={form.timing} onChange={(event) => setForm({ ...form, timing: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Exploring options</option><option>Ready to start</option><option>Planning for later</option><option>Not sure yet</option></select></label>
+              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-project-area">Project area<select id="contact-project-area" name="project_area" value={form.projectArea} onChange={(event) => setForm({ ...form, projectArea: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Not sure yet</option><option>Custom software</option><option>Cloud & DevOps</option><option>Data engineering</option><option>Other project work</option></select></label>
+              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-timing">Project timing<select id="contact-timing" name="project_timing" value={form.timing} onChange={(event) => setForm({ ...form, timing: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Exploring options</option><option>Ready to start</option><option>Planning for later</option><option>Not sure yet</option></select></label>
             </>}
             {form.inquiry === 'Join the talent network' && <>
-              <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-specialization">Primary technology focus<select required id="contact-specialization" value={form.specialization} onChange={(event) => setForm({ ...form, specialization: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option value="">Choose a specialization</option><option>Full-stack engineering</option><option>Cloud & DevOps</option><option>Data engineering</option><option>Other technology focus</option></select></label>
-              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-experience">Years of experience <span className="font-normal text-blue-200">(optional)</span><select id="contact-experience" value={form.experience} onChange={(event) => setForm({ ...form, experience: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option value="">Prefer not to say</option><option>0–2 years</option><option>3–5 years</option><option>6–9 years</option><option>10+ years</option></select></label>
-              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-profile-url">LinkedIn or portfolio <span className="font-normal text-blue-200">(optional)</span><input type="url" id="contact-profile-url" value={form.profileUrl} onChange={(event) => setForm({ ...form, profileUrl: event.target.value })} placeholder="https://" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
-              <label className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/[0.04] p-4 text-xs leading-5 text-blue-50 sm:col-span-2"><input required type="checkbox" checked={form.candidateConsent} onChange={(event) => setForm({ ...form, candidateConsent: event.target.checked })} className="mt-1 h-4 w-4 shrink-0 accent-cyan-400" /><span>I agree that MTS may use these details to respond to me and contact me about relevant technology opportunities. MTS will ask before sharing my details with a prospective employer. I can withdraw permission for future contact by emailing <a href="mailto:info@millennialtechnologysolutions.com" className="underline underline-offset-2">info@millennialtechnologysolutions.com</a>.</span></label>
+              <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-specialization">Primary technology focus<select required id="contact-specialization" name="specialization" value={form.specialization} onChange={(event) => setForm({ ...form, specialization: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option value="">Choose a specialization</option><option>Full-stack engineering</option><option>Cloud & DevOps</option><option>Data engineering</option><option>Other technology focus</option></select></label>
+              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-experience">Years of experience <span className="font-normal text-blue-200">(optional)</span><select id="contact-experience" name="experience" value={form.experience} onChange={(event) => setForm({ ...form, experience: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option value="">Prefer not to say</option><option>0–2 years</option><option>3–5 years</option><option>6–9 years</option><option>10+ years</option></select></label>
+              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-profile-url">LinkedIn or portfolio <span className="font-normal text-blue-200">(optional)</span><input type="url" id="contact-profile-url" name="profile_url" value={form.profileUrl} onChange={(event) => setForm({ ...form, profileUrl: event.target.value })} placeholder="https://" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
+              <label className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/[0.04] p-4 text-xs leading-5 text-blue-50 sm:col-span-2"><input required type="checkbox" name="candidate_consent" value="Yes" checked={form.candidateConsent} onChange={(event) => setForm({ ...form, candidateConsent: event.target.checked })} className="mt-1 h-4 w-4 shrink-0 accent-cyan-400" /><span>I agree that MTS may use these details to respond to me and contact me about relevant technology opportunities. MTS will ask before sharing my details with a prospective employer. I can withdraw permission for future contact by emailing <a href="mailto:info@millennialtechnologysolutions.com" className="underline underline-offset-2">info@millennialtechnologysolutions.com</a>.</span></label>
             </>}
-            <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-message">A little context<textarea required id="contact-message" rows="4" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder={messagePrompts[form.inquiry]} className="min-w-0 resize-y rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
-            <p className="text-xs leading-5 text-blue-100 sm:col-span-2">Messages are delivered through FormSubmit. See the <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">FormSubmit privacy terms</a>.</p>
+            <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-message">A little context<textarea required id="contact-message" name="message" rows="4" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder={messagePrompts[form.inquiry]} className="min-w-0 resize-y rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
+            <p className="text-xs leading-5 text-blue-100 sm:col-span-2">Submissions are processed by Netlify Forms and are available to MTS through its Netlify site dashboard. Read the <a href="https://www.netlify.com/privacy/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">Netlify privacy policy</a>.</p>
             {formStatus.message && <p role="status" aria-live="polite" className={`text-sm leading-5 sm:col-span-2 ${formStatus.type === 'error' ? 'text-amber-200' : 'text-emerald-200'}`}>{formStatus.message}</p>}
-            <button type="submit" disabled={isSubmitting} className="group inline-flex items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-navy transition hover:bg-cyan-100 disabled:cursor-wait disabled:opacity-70 sm:col-span-2 sm:justify-self-end">{isSubmitting ? 'Sending…' : 'Send message'} {!isSubmitting && <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white transition group-hover:translate-x-0.5"><Icon name="arrow" className="h-4 w-4" /></span>}</button>
+            <button type="submit" className="group inline-flex items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-navy transition hover:bg-cyan-100 sm:col-span-2 sm:justify-self-end">Send message <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white transition group-hover:translate-x-0.5"><Icon name="arrow" className="h-4 w-4" /></span></button>
           </form>}
         </div>
       </section>
