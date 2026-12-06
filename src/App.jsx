@@ -104,11 +104,11 @@ function HeroArtwork() {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [form, setForm] = useState({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', message: '' })
+  const [form, setForm] = useState({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', specialization: '', experience: '', profileUrl: '', candidateConsent: false, message: '' })
   const [formStatus, setFormStatus] = useState({ type: '', message: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [activeProcess, setActiveProcess] = useState('project')
-  const nav = [['solutions', 'Solutions'], ['services', 'Capabilities'], ['why-us', 'Why Us'], ['process', 'How We Work'], ['contact', 'Contact']]
+  const nav = [['solutions', 'Solutions'], ['services', 'Capabilities'], ['for-engineers', 'For Engineers'], ['why-us', 'Why Us'], ['process', 'How We Work'], ['contact', 'Contact']]
   const messagePrompts = {
     'Discuss a project': 'Share the goal, systems involved, preferred technologies, or questions you are exploring.',
     'Hire talent': 'Share the role, skills, experience level, and team context you are hiring for.',
@@ -132,6 +132,12 @@ function App() {
       payload.project_area = form.projectArea
       payload.project_timing = form.timing
     }
+    if (form.inquiry === 'Join the talent network') {
+      payload.specialization = form.specialization
+      payload.experience = form.experience || 'Not provided'
+      payload.profile_url = form.profileUrl || 'Not provided'
+      payload.candidate_consent = form.candidateConsent ? 'Yes' : 'No'
+    }
 
     try {
       const response = await fetch('https://formsubmit.co/ajax/info@millennialtechnologysolutions.com', {
@@ -142,7 +148,7 @@ function App() {
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Submission failed')
       setFormStatus({ type: 'success', message: 'Thanks — your message has been sent. We’ll be in touch.' })
-      setForm({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', message: '' })
+      setForm({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', specialization: '', experience: '', profileUrl: '', candidateConsent: false, message: '' })
     } catch {
       setFormStatus({ type: 'error', message: 'We couldn’t send your message just now. Please email us directly at info@millennialtechnologysolutions.com.' })
     } finally {
@@ -154,13 +160,13 @@ function App() {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-[0_8px_28px_-24px_rgba(15,23,42,0.45)]">
       <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
         <Brand />
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Main navigation">
           {nav.map(([id, title]) => <a key={id} href={`#${id}`} className="mts-nav-link text-sm font-semibold text-slate-700 transition hover:text-blue-700">{title}</a>)}
             <a href="#contact" className="rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(37,99,235,.85)] transition hover:-translate-y-0.5 hover:bg-blue-700">Start a Project <span aria-hidden="true" className="ml-1">↗</span></a>
         </nav>
-        <button type="button" className="rounded-lg p-2 text-slate-800 md:hidden" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? 'close' : 'menu'} /></button>
+        <button type="button" className="rounded-lg p-2 text-slate-800 lg:hidden" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? 'close' : 'menu'} /></button>
       </div>
-      {menuOpen && <nav className="border-t border-slate-100 bg-white px-5 py-3 md:hidden" aria-label="Mobile navigation">
+      {menuOpen && <nav className="border-t border-slate-100 bg-white px-5 py-3 lg:hidden" aria-label="Mobile navigation">
         {nav.map(([id, title]) => <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)} className="block py-3 text-sm font-semibold text-slate-800">{title}</a>)}
         <a href="#contact" onClick={() => setMenuOpen(false)} className="mt-2 block rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white">Start a Project</a>
       </nav>}
@@ -187,6 +193,23 @@ function App() {
           <HeroArtwork />
         </div>
       </section>
+
+      <nav aria-label="Client journey" className="border-b border-slate-200 bg-[#f7f9fc] px-5 py-5 sm:px-8">
+        <ol className="mx-auto grid max-w-7xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0">
+          {[
+            ['01', 'Explore solutions', '#solutions'],
+            ['02', 'Review capabilities', '#services'],
+            ['03', 'Choose an approach', '#hiring-models'],
+            ['04', 'Share your needs', '#contact'],
+          ].map(([number, label, href], index) => <li key={number} className="relative">
+            <a href={href} className="group flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-white sm:rounded-none sm:px-4 sm:first:pl-0">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-white font-mono text-xs font-semibold text-blue-700 transition group-hover:border-blue-600 group-hover:bg-blue-600 group-hover:text-white">{number}</span>
+              <span className="text-xs font-semibold leading-4 text-slate-700 transition group-hover:text-blue-700 sm:text-sm">{label}</span>
+            </a>
+            {index < 3 && <span aria-hidden="true" className="absolute right-0 top-1/2 hidden h-px w-4 bg-slate-300 sm:block" />}
+          </li>)}
+        </ol>
+      </nav>
 
       <section id="solutions" className="scroll-mt-24 bg-white px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto mb-14 grid max-w-7xl gap-6 md:grid-cols-[1fr_0.8fr] md:items-end"><div><p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Our approach</p><h2 className="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.055em] text-navy sm:text-5xl lg:text-6xl">Two ways to move technology forward.</h2></div><p className="max-w-xl text-base leading-7 text-slate-600 md:justify-self-end sm:text-lg">Engage an engineering team to deliver a project, or bring the right technology talent into your organization.</p></div>
@@ -251,6 +274,37 @@ function App() {
         </div>
       </section>
 
+      <section id="for-engineers" className="scroll-mt-24 bg-white px-5 py-20 sm:px-8 sm:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-blue-700">For engineers <span className="px-2 text-slate-300">/</span> Candidate journey</p>
+            <h2 className="max-w-2xl text-4xl font-semibold leading-[1.02] tracking-[-0.055em] text-navy sm:text-5xl lg:text-6xl">Put your expertise in the conversation.</h2>
+            <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">Tell us what you work on and the opportunities you are open to. You can start with a short introduction; we can discuss a résumé when there is a relevant next step.</p>
+            <ol className="mt-9 grid gap-0 border-y border-slate-200 sm:grid-cols-3">
+              {[
+                ['01', 'Choose your focus', 'Tell us your primary technology specialty.'],
+                ['02', 'Share your profile', 'Add a brief introduction and optional experience or portfolio details.'],
+                ['03', 'Discuss a fit', 'We will contact you about relevant opportunities and ask before sharing your details with a prospective employer.'],
+              ].map(([number, title, text]) => <li key={number} className="border-b border-slate-200 py-5 last:border-0 sm:border-0 sm:px-4 sm:first:pl-0 sm:last:pr-0 sm:[&:not(:last-child)]:border-r">
+                <span className="font-mono text-xs font-semibold tracking-[0.15em] text-blue-600">{number}</span><h3 className="mt-3 text-sm font-semibold text-navy">{title}</h3><p className="mt-2 text-xs leading-5 text-slate-600">{text}</p>
+              </li>)}
+            </ol>
+            <button type="button" onClick={() => { setForm({ ...form, inquiry: 'Join the talent network' }); document.getElementById('contact-name')?.focus() }} className="mt-7 inline-flex items-center gap-3 rounded-full bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(37,99,235,.85)] transition hover:-translate-y-0.5 hover:bg-blue-700">Join the talent network <Icon name="arrow" className="h-4 w-4" /></button>
+          </div>
+          <aside className="relative overflow-hidden rounded-[1.75rem] bg-[#07162d] p-7 text-white sm:p-10">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-cyan-200/10" />
+            <div className="relative"><span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-cyan-200"><Icon name="people" /></span><h3 className="mt-7 text-2xl font-semibold tracking-tight sm:text-3xl">A simple first step.</h3><p className="mt-3 max-w-md text-sm leading-6 text-slate-300">No résumé upload is needed to introduce yourself. Share only the professional details that help us understand your interests.</p>
+              <ul className="mt-7 space-y-3 border-t border-white/15 pt-6 text-sm text-blue-50">
+                <li className="flex gap-3"><span className="text-cyan-300">✓</span>Name and email to reply</li>
+                <li className="flex gap-3"><span className="text-cyan-300">✓</span>Your technology focus</li>
+                <li className="flex gap-3"><span className="text-cyan-300">✓</span>Optional experience and portfolio link</li>
+              </ul>
+              <p className="mt-6 text-xs leading-5 text-slate-400">Your information is sent to MTS through FormSubmit. Review its <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noreferrer" className="text-cyan-200 underline underline-offset-2 hover:text-white">privacy terms</a>. You may withdraw your permission for future contact by emailing info@millennialtechnologysolutions.com.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
       <section id="why-us" className="scroll-mt-24 relative isolate overflow-hidden bg-[#07162d] px-5 py-20 text-white sm:px-8 sm:py-28">
         <div className="pointer-events-none absolute -left-48 top-[-12rem] h-[34rem] w-[34rem] rounded-full bg-cyan-400/10 blur-3xl" />
         <div className="mx-auto max-w-7xl">
@@ -286,7 +340,17 @@ function App() {
         <div className="relative mx-auto grid max-w-7xl gap-9 overflow-hidden rounded-[2rem] bg-[#07162d] px-6 py-8 text-white shadow-[0_35px_90px_-45px_rgba(7,22,45,.65)] sm:px-10 sm:py-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-14 lg:px-14 lg:py-16">
           <div className="pointer-events-none absolute -right-20 -top-36 h-96 w-96 rounded-full border border-cyan-200/10"/><div className="pointer-events-none absolute -right-8 -top-24 h-72 w-72 rounded-full border border-cyan-200/10"/>
           <div className="relative"><p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Start a conversation <span className="px-2 text-white/30">/</span> 06</p><h2 className="max-w-lg text-4xl font-semibold leading-[1.02] tracking-[-0.055em] sm:text-5xl">Let’s make the next move.</h2><p className="mt-5 max-w-md text-base leading-7 text-slate-300">Tell us what you’re looking to build, the expertise you need, or how you’d like to join our talent network.</p><a href="mailto:info@millennialtechnologysolutions.com" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-cyan-200 hover:text-white">Email us directly <Icon name="arrow" className="h-4 w-4" /></a></div>
-          <form onSubmit={submitContact} className="relative grid gap-x-4 gap-y-4 sm:grid-cols-2">
+          {formStatus.type === 'success' ? <div role="status" aria-live="polite" className="relative rounded-2xl border border-white/15 bg-white/[0.07] p-6 sm:p-8">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-300/15 text-emerald-200"><span aria-hidden="true" className="text-2xl">✓</span></span>
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-cyan-200">Inquiry received</p>
+            <h3 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Thanks for reaching out.</h3>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Your message has been sent to Millennial Technology Solutions. Our team will review the details and follow up with you.</p>
+            <div className="mt-7 grid gap-3 border-t border-white/15 pt-6 sm:grid-cols-2">
+              <div><span className="font-mono text-xs font-semibold text-cyan-200">01</span><p className="mt-2 text-sm font-semibold text-white">We review your request</p><p className="mt-1 text-xs leading-5 text-slate-300">We’ll use the information you shared to understand the need.</p></div>
+              <div><span className="font-mono text-xs font-semibold text-cyan-200">02</span><p className="mt-2 text-sm font-semibold text-white">We continue the conversation</p><p className="mt-1 text-xs leading-5 text-slate-300">We’ll follow up to discuss relevant next steps.</p></div>
+            </div>
+            <button type="button" onClick={() => setFormStatus({ type: '', message: '' })} className="mt-7 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10">Send another inquiry</button>
+          </div> : <form onSubmit={submitContact} className="relative grid gap-x-4 gap-y-4 sm:grid-cols-2">
             <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-name">Your name<input required id="contact-name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Name" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
             <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-email">Work email<input required type="email" id="contact-email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="you@company.com" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
             <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-inquiry">I’m reaching out about<select id="contact-inquiry" value={form.inquiry} onChange={(event) => setForm({ ...form, inquiry: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Discuss a project</option><option>Hire talent</option><option>Join the talent network</option><option>Other inquiry</option></select></label>
@@ -294,11 +358,17 @@ function App() {
               <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-project-area">Project area<select id="contact-project-area" value={form.projectArea} onChange={(event) => setForm({ ...form, projectArea: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Not sure yet</option><option>Custom software</option><option>Cloud & DevOps</option><option>Data engineering</option><option>Other project work</option></select></label>
               <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-timing">Project timing<select id="contact-timing" value={form.timing} onChange={(event) => setForm({ ...form, timing: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option>Exploring options</option><option>Ready to start</option><option>Planning for later</option><option>Not sure yet</option></select></label>
             </>}
+            {form.inquiry === 'Join the talent network' && <>
+              <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-specialization">Primary technology focus<select required id="contact-specialization" value={form.specialization} onChange={(event) => setForm({ ...form, specialization: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option value="">Choose a specialization</option><option>Full-stack engineering</option><option>Cloud & DevOps</option><option>Data engineering</option><option>Other technology focus</option></select></label>
+              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-experience">Years of experience <span className="font-normal text-blue-200">(optional)</span><select id="contact-experience" value={form.experience} onChange={(event) => setForm({ ...form, experience: event.target.value })} className="mts-select min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 pr-11 text-sm font-normal text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50"><option value="">Prefer not to say</option><option>0–2 years</option><option>3–5 years</option><option>6–9 years</option><option>10+ years</option></select></label>
+              <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-profile-url">LinkedIn or portfolio <span className="font-normal text-blue-200">(optional)</span><input type="url" id="contact-profile-url" value={form.profileUrl} onChange={(event) => setForm({ ...form, profileUrl: event.target.value })} placeholder="https://" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
+              <label className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/[0.04] p-4 text-xs leading-5 text-blue-50 sm:col-span-2"><input required type="checkbox" checked={form.candidateConsent} onChange={(event) => setForm({ ...form, candidateConsent: event.target.checked })} className="mt-1 h-4 w-4 shrink-0 accent-cyan-400" /><span>I agree that MTS may use these details to respond to me and contact me about relevant technology opportunities. MTS will ask before sharing my details with a prospective employer. I can withdraw permission for future contact by emailing <a href="mailto:info@millennialtechnologysolutions.com" className="underline underline-offset-2">info@millennialtechnologysolutions.com</a>.</span></label>
+            </>}
             <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-message">A little context<textarea required id="contact-message" rows="4" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder={messagePrompts[form.inquiry]} className="min-w-0 resize-y rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
             <p className="text-xs leading-5 text-blue-100 sm:col-span-2">Messages are delivered through FormSubmit. See the <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">FormSubmit privacy terms</a>.</p>
             {formStatus.message && <p role="status" aria-live="polite" className={`text-sm leading-5 sm:col-span-2 ${formStatus.type === 'error' ? 'text-amber-200' : 'text-emerald-200'}`}>{formStatus.message}</p>}
             <button type="submit" disabled={isSubmitting} className="group inline-flex items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-navy transition hover:bg-cyan-100 disabled:cursor-wait disabled:opacity-70 sm:col-span-2 sm:justify-self-end">{isSubmitting ? 'Sending…' : 'Send message'} {!isSubmitting && <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white transition group-hover:translate-x-0.5"><Icon name="arrow" className="h-4 w-4" /></span>}</button>
-          </form>
+          </form>}
         </div>
       </section>
     </main>
