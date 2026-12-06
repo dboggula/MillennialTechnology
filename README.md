@@ -1,30 +1,31 @@
-# HooBank - Business Website Template
+# Millennial Technology Solutions
 
-Modern responsive business website design made with React and Tailwind CSS.
+Company website for Millennial Technology Solutions. The React and Vite application presents the company’s project delivery, engineering capabilities, talent solutions, and contact form.
 
-⚠️ **All names, information and assets used are fake and do not represent a real componany.** ⚠️
+## Run locally
 
-Live demo can be found under this [**link**](https://business-website-template.onrender.com/).
+Requires Node.js and npm.
 
-![image](https://user-images.githubusercontent.com/72783924/222011304-859783c2-3a38-47b6-9427-d323f01d0fba.png)
+```sh
+npm install
+npm run dev
+```
 
+Open the local URL printed by Vite, usually `http://localhost:5173`.
 
-## Layout
-- Header
-- Hero section
-- Features section
-- Billing section
-- Product showcase section
-- Testimonials section
-- Clients section
-- Call to action section
-- Footer
+## Build
 
-## Built With
-- React.js
-- Tailwind CSS
-- Vite
+```sh
+npm run build
+npm run preview
+```
 
-## Acknowledgments
-- [**Original Figma Design**](https://www.figma.com/file/bUGIPys15E78w9bs1l4tgS/HooBank?node-id=310%3A485&t=Jkk7MU9hZJ5HoVph-0)
-- [**JavaScript Mastery video**](https://youtu.be/_oO4Qi5aVZs)
+## Project structure
+
+- `src/App.jsx` — page sections, navigation, process selector, and contact form
+- `src/index.css` — global styles, form select styling, and motion preferences
+- `public/branding/` — site logo mark and hero image
+- `src/assets/brand/` — supplied logo master files
+- `WEBSITE_IMPROVEMENT_PLAN.md` — design decisions, research, progress, and open items
+
+The contact form delivers inquiries through FormSubmit to `info@millennialtechnologysolutions.com`.
