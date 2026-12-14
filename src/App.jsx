@@ -105,6 +105,7 @@ function HeroArtwork() {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', specialization: '', experience: '', profileUrl: '', candidateConsent: false, message: '' })
+  const [formStatus, setFormStatus] = useState({ state: 'idle', message: '' })
   const [activeProcess, setActiveProcess] = useState('project')
   const nav = [['solutions', 'Solutions'], ['services', 'Capabilities'], ['for-engineers', 'For Engineers'], ['why-us', 'Why Us'], ['process', 'How We Work'], ['contact', 'Contact']]
   const messagePrompts = {
@@ -112,6 +113,32 @@ function App() {
     'Hire talent': 'Share the role, skills, experience level, and team context you are hiring for.',
     'Join the talent network': 'Introduce yourself, your technology strengths, and the kinds of opportunities you are looking for.',
     'Other inquiry': 'Tell us a little about what you have in mind.',
+  }
+
+  async function handleContactSubmit(event) {
+    event.preventDefault()
+    if (formStatus.state === 'sending') return
+    setFormStatus({ state: 'sending', message: '' })
+
+    const formData = new FormData(event.currentTarget)
+    const payload = Object.fromEntries(formData.entries())
+    payload.candidate_consent = form.candidateConsent ? 'Yes' : ''
+
+    try {
+      const response = await fetch('/.netlify/functions/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.error || 'We could not send your message. Please email us directly.')
+      }
+      setFormStatus({ state: 'success', message: 'Thanks for reaching out. Your message has been sent to our team.' })
+      setForm({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', specialization: '', experience: '', profileUrl: '', candidateConsent: false, message: '' })
+    } catch (error) {
+      setFormStatus({ state: 'error', message: error.message || 'We could not send your message. Please email us directly.' })
+    }
   }
 
   return <div className="min-h-screen bg-white text-slate-800">
@@ -298,9 +325,8 @@ function App() {
         <div className="relative mx-auto grid max-w-7xl gap-9 overflow-hidden rounded-[2rem] bg-[#07162d] px-6 py-8 text-white shadow-[0_35px_90px_-45px_rgba(7,22,45,.65)] sm:px-10 sm:py-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-14 lg:px-14 lg:py-16">
           <div className="pointer-events-none absolute -right-20 -top-36 h-96 w-96 rounded-full border border-cyan-200/10"/><div className="pointer-events-none absolute -right-8 -top-24 h-72 w-72 rounded-full border border-cyan-200/10"/>
           <div className="relative"><p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Start a conversation <span className="px-2 text-white/30">/</span> 06</p><h2 className="max-w-lg text-4xl font-semibold leading-[1.02] tracking-[-0.055em] sm:text-5xl">Let’s make the next move.</h2><p className="mt-5 max-w-md text-base leading-7 text-slate-300">Tell us what you’re looking to build, the expertise you need, or how you’d like to join our talent network.</p><a href="mailto:info@millennialtechnologysolutions.com" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-cyan-200 hover:text-white">Email us directly <Icon name="arrow" className="h-4 w-4" /></a></div>
-          <form name="mts-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you/" className="relative grid gap-x-4 gap-y-4 sm:grid-cols-2">
-            <input type="hidden" name="form-name" value="mts-inquiry" />
-            <input type="hidden" name="subject" data-remove-prefix value={`${form.inquiry} — ${form.name}`} />
+          <form name="mts-inquiry" onSubmit={handleContactSubmit} className="relative grid gap-x-4 gap-y-4 sm:grid-cols-2">
+            <input type="hidden" name="subject" value={`${form.inquiry} — ${form.name}`} readOnly />
             <p hidden><label>Leave this field empty<input name="bot-field" tabIndex="-1" autoComplete="off" /></label></p>
             <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-name">Your name<input required id="contact-name" name="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Name" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
             <label className="grid gap-2 text-xs font-semibold text-blue-100" htmlFor="contact-email">Work email<input required type="email" id="contact-email" name="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="you@company.com" className="min-w-0 rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
@@ -316,8 +342,9 @@ function App() {
               <label className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/[0.04] p-4 text-xs leading-5 text-blue-50 sm:col-span-2"><input required type="checkbox" name="candidate_consent" value="Yes" checked={form.candidateConsent} onChange={(event) => setForm({ ...form, candidateConsent: event.target.checked })} className="mt-1 h-4 w-4 shrink-0 accent-cyan-400" /><span>I agree that MTS may use these details to respond to me and contact me about relevant technology opportunities. MTS will ask before sharing my details with a prospective employer. I can withdraw permission for future contact by emailing <a href="mailto:info@millennialtechnologysolutions.com" className="underline underline-offset-2">info@millennialtechnologysolutions.com</a>.</span></label>
             </>}
             <label className="grid gap-2 text-xs font-semibold text-blue-100 sm:col-span-2" htmlFor="contact-message">A little context<textarea required id="contact-message" name="message" rows="4" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder={messagePrompts[form.inquiry]} className="min-w-0 resize-y rounded-xl border border-white/15 bg-white px-4 py-3.5 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/50" /></label>
-            <p className="text-xs leading-5 text-blue-100 sm:col-span-2">Submissions are processed by Netlify Forms and are available to MTS through its Netlify site dashboard. Read the <a href="https://www.netlify.com/privacy/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">Netlify privacy policy</a>.</p>
-            <button type="submit" className="group inline-flex items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-navy transition hover:bg-cyan-100 sm:col-span-2 sm:justify-self-end">Send message <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white transition group-hover:translate-x-0.5"><Icon name="arrow" className="h-4 w-4" /></span></button>
+            <p className="text-xs leading-5 text-blue-100 sm:col-span-2">Your message is handled by Netlify Functions and sent to MTS through Resend. Read the <a href="https://www.netlify.com/privacy/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">Netlify</a> and <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">Resend privacy policies</a>.</p>
+            {formStatus.message && <p role={formStatus.state === 'error' ? 'alert' : 'status'} aria-live="polite" className={`rounded-xl px-4 py-3 text-sm sm:col-span-2 ${formStatus.state === 'error' ? 'bg-red-400/10 text-red-100' : 'bg-cyan-300/10 text-cyan-100'}`}>{formStatus.message}{formStatus.state === 'error' && <> <a href="mailto:info@millennialtechnologysolutions.com" className="font-semibold underline underline-offset-2">Email us directly</a>.</>}</p>}
+            <button type="submit" disabled={formStatus.state === 'sending'} className="group inline-flex items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-navy transition hover:bg-cyan-100 disabled:cursor-wait disabled:opacity-70 sm:col-span-2 sm:justify-self-end">{formStatus.state === 'sending' ? 'Sending…' : 'Send message'} <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white transition group-hover:translate-x-0.5"><Icon name="arrow" className="h-4 w-4" /></span></button>
           </form>
         </div>
       </section>
