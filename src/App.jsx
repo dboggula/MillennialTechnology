@@ -134,8 +134,7 @@ function App() {
       if (!response.ok || result.success !== true) {
         throw new Error(result.error || 'We could not send your message. Please email us directly.')
       }
-      setFormStatus({ state: 'success', message: 'Thanks for reaching out. Your message has been sent to our team.' })
-      setForm({ name: '', email: '', inquiry: 'Discuss a project', projectArea: 'Not sure yet', timing: 'Exploring options', specialization: '', experience: '', profileUrl: '', candidateConsent: false, message: '' })
+      window.location.assign('/thank-you/')
     } catch (error) {
       setFormStatus({ state: 'error', message: error.message || 'We could not send your message. Please email us directly.' })
     }
